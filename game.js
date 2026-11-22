@@ -539,7 +539,7 @@ document.querySelector('#restart').onclick=()=>{
 async function loadArt() {
   await Promise.all(Object.entries(files).map(([key,file])=>new Promise((resolve,reject)=>{
     const image=new Image();image.onload=()=>{art[key]=image;resolve();};
-    image.onerror=()=>reject(new Error(file));image.src='art/'+file;
+    image.onerror=()=>reject(new Error(file));image.src='art/'+file+'?v=20261122-fixed';
   })));
   await new Promise((resolve,reject)=>{
     const image=new Image();image.onload=()=>{art.garden=image;resolve();};
