@@ -11,7 +11,7 @@ const names = ['Лети', 'Лео'];
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const art = {};
 const files = {
-  girl:'girl.png', boy:'boy.png', girlHair:'girl-hair.png', boyHair:'boy-hair.png',
+  bathroom:'bathroom.jpg', girl:'girl.png', boy:'boy.png', girlHair:'girl-hair.png', boyHair:'boy-hair.png',
   dresses:'dresses.png', menswear:'menswear.png', tools:'tools.png',
   accessories:'accessories.png', girlRoom:'girl-room.jpg', boyRoom:'boy-room.jpg'
 };
@@ -35,6 +35,8 @@ const careTips = [
 const hairCache = new Map();
 let state, particles = [], time = 0, lastTime = 0, stroke = null, fxTime = 0;
 let arrivalTime = 0, ringAnimation = null, flash = 0;
+let careAdvanceAt=0;
+let foam=[];
 const avatarLayers = [];
 const facePoints = [[464,158],[543,168],[501,207]];
 const hairPoints = [[441,86],[500,51],[560,87],[435,122],[564,127]];
@@ -62,7 +64,7 @@ function fresh() {
   state={person:0,stage:0,care:0,work:carePoints.map(()=>0),tab:'dress',ring:0,
     characters:[{hair:0,color:0,dress:-1,jacket:-1,pants:-1,shirt:0,shoes:0,accessory:0},
                 {hair:1,color:0,dress:-1,jacket:-1,pants:-1,shirt:0,shoes:0,accessory:0}]};
-  particles=[]; stroke=null; ringAnimation=null; arrivalTime=0;
+  particles=[]; stroke=null; ringAnimation=null; arrivalTime=0;careAdvanceAt=0;foam=[];
   renderControls();
 }
 function polygon(target,points) {
@@ -112,13 +114,23 @@ function buildAvatarLayers(person) {
   avatarLayers[person]={base,arms};
 }
 function hairPlacement(person,index) {
-  if(person){
-    const tops=[210,198,220,205,198,210];
-    return {x:505-256*.53,y:78-tops[index]*.53,w:512*.53,h:512*.53};
+  const centers=person?[270,261,266,257,262,266]:[270,258,253,257,255,250];
+  const hairlines=person?[210,198,220,205,198,210]:[88,86,88,159,158,159];
+  const scales=person?[.47,.47,.44,.46,.46,.46]:[.96,.96,.96,.88,.86,.91];
+  const scale=scales[index];
+  return {x:505-centers[index]*scale,y:88-hairlines[index]*scale,w:512*scale,h:512*scale};
+}
+function drawHair(hair,placement,drying) {
+  if(!drying){paint(ctx,hair,placement.x,placement.y,placement.w,placement.h);return;}
+  // Keep the scalp fixed, gradually bend only the lower strands.
+  const strip=4;
+  for(let y=0;y<512;y+=strip){
+    const worldY=placement.y+y/512*placement.h;
+    const weight=Math.max(0,Math.min(1,(worldY-155)/270));
+    const offset=Math.sin(time/125-y/65)*12*weight*weight;
+    ctx.drawImage(hair.image,0,y,512,Math.min(strip,512-y),
+      placement.x+offset,worldY,placement.w,placement.h*strip/512+.4);
   }
-  const tops=[88,86,88,159,158,159];
-  const centers=[270,258,253,257,255,250];
-  return {x:505-centers[index]*1.12,y:88-tops[index]*1.12,w:512*1.12,h:512*1.12};
 }
 function ellipse(target,x,y,rx,ry,fill) {
   target.beginPath();target.ellipse(x,y,rx,ry,0,0,Math.PI*2);target.fillStyle=fill;target.fill();
@@ -152,11 +164,10 @@ function drawCharacter(person,ceremony=false) {
 const layer=avatarLayers[person];
 const hp=hairPlacement(person,model.hair);
 const drying=state.stage===0&&state.care===3&&stroke&&!reducedMotion;
-const sway=drying?Math.sin(time/90)*5:reducedMotion?0:Math.sin(time/1600)*1.2;
 const hair=hairSprite(person,model.hair,model.color);
-paint(ctx,hair,hp.x+sway,hp.y,hp.w,hp.h);
+drawHair(hair,hp,drying);
 ctx.save();
-if(person===0&&model.dress>=0){ctx.beginPath();ctx.rect(0,0,1024,290);ctx.rect(0,1090,1024,446);ctx.clip();}
+if(person===0&&model.dress>=0){ctx.beginPath();ctx.rect(0,0,1024,290);ctx.rect(425,280,160,115);ctx.rect(0,1090,1024,446);ctx.clip();}
 if(person===1&&model.jacket>=0){ctx.beginPath();ctx.rect(0,0,1024,242);ctx.rect(0,1360,1024,176);ctx.clip();}
 ctx.drawImage(layer.base,0,0);ctx.restore();
   for(let side=0;side<2;side++){
@@ -196,7 +207,7 @@ ctx.save();
 ctx.beginPath();ctx.rect(0,-100,1024,310);
 if(!person){ctx.rect(0,210,427,600);ctx.rect(588,210,436,600);}
 ctx.clip();
-paint(ctx,hair,hp.x+sway,hp.y,hp.w,hp.h);
+drawHair(hair,hp,drying);
 ctx.restore();
   if(model.accessory){
     if(person===0){
@@ -207,14 +218,6 @@ ctx.restore();
       const index=7+model.accessory;
       const positions=[[446,228,125,83],[466,240,90,230],[568,280,75,80]];
       paint(ctx,sprite('accessories',index,4,3),...positions[model.accessory-1]);
-    }
-  }
-  if(!reducedMotion&&Math.sin(time/1750+person)>.998){
-    const eyeY=person?123:151;
-    for(const x of person?[471,533]:[471,540]){
-      ellipse(ctx,x,eyeY,19,12,person?'#e6ad84':'#f5c8b4');
-      ctx.beginPath();ctx.moveTo(x-16,eyeY+1);ctx.quadraticCurveTo(x,eyeY+10,x+17,eyeY+1);
-      ctx.strokeStyle='#6b4539';ctx.lineWidth=2.5;ctx.stroke();
     }
   }
   ctx.restore();
@@ -268,12 +271,24 @@ function drawCare() {
     }
     ctx.restore();
   });
+  if(state.care===0||state.care===1){
+    for(const bubble of foam){
+      ellipse(ctx,bubble.x,bubble.y,bubble.r,bubble.r,'#eefaffdd');
+      ellipse(ctx,bubble.x-bubble.r*.3,bubble.y-bubble.r*.35,bubble.r*.25,bubble.r*.18,'#ffffff');
+    }
+  }
   if(stroke){
     const tool=state.care;
     ctx.save();ctx.translate(stroke.x+28,stroke.y-18);ctx.rotate(reducedMotion?0:Math.sin(time/90)*.06);
     paint(ctx,sprite('tools',tool,3,2),-30,-35,105,105);ctx.restore();
     if(tool===1){
-      for(let j=0;j<8;j++)drop(stroke.x-14+j*4,stroke.y+(time/6+j*8)%47,3);
+      for(let j=0;j<12;j++){
+  const spread=(j-5.5)*3;
+  ctx.beginPath();ctx.moveTo(stroke.x+12,stroke.y-19);
+  ctx.lineTo(stroke.x+spread,stroke.y+65);
+  ctx.strokeStyle=j%2?'#e2f8ffc9':'#8fcfe6a0';ctx.lineWidth=1.5;ctx.stroke();
+  drop(stroke.x+spread,stroke.y+(time/3+j*11)%85,2.5);
+}
     }
     if(tool===3){
       ctx.strokeStyle='#fff4d5c9';ctx.lineWidth=2;
@@ -310,7 +325,7 @@ function renderScene() {
       if(t>=1){state.ring++;ringAnimation=null;if(state.ring===3)for(let i=0;i<8;i++)spawn(200+i*110,150,'confetti',18);renderControls();}
     }
   }else{
-    ctx.drawImage(state.person?art.boyRoom:art.girlRoom,0,0,1200,800);
+    ctx.drawImage(state.stage===0?art.bathroom:state.person?art.boyRoom:art.girlRoom,0,0,1200,800);
     ellipse(ctx,600,761,130,14,'#674f5630');drawCharacter(state.person);
     if(state.stage===0)drawCare();
   }
@@ -322,12 +337,13 @@ function frame(now) {
   const dt=Math.min(35,now-lastTime||16);lastTime=now;time=now;
   particles.forEach(p=>{p.age+=dt/16;if(!reducedMotion){p.x+=p.vx*dt/16;p.y+=p.vy*dt/16;p.vy+=.035*dt/16;}});
   particles=particles.filter(p=>p.age<p.life);
-  if(stroke&&state.stage===0&&(state.care===1||state.care===3))applyCare(stroke.x,stroke.y,dt*.065);
+  if(stroke&&state.stage===0&&(state.care===1||state.care===3))applyCare(stroke.x,stroke.y,dt*.28);
+  if(careAdvanceAt&&now>=careAdvanceAt){careAdvanceAt=0;nextCare();}
   flash=Math.max(0,flash-dt/600);
   renderScene();requestAnimationFrame(frame);
 }
 function title(text,description) {
-  controls.append(el('div','room-tag',state.stage===3?'Свадебный сад':state.person?'Комната Лео':'Комната Лети'),
+  controls.append(el('div','room-tag',state.stage===3?'Свадебный сад':state.stage===0?'Ванная комната':state.person?'Комната Лео':'Комната Лети'),
     el('h2','',text),el('p','',description));
 }
 function thumbnail(part) {
@@ -356,10 +372,12 @@ function updateProgress() {
   const status=controls.querySelector('.status');
   if(status)status.textContent=value===100?'Готово! Можно продолжать.':'Готово '+value+'%';
   const next=controls.querySelector('.primary');
-  if(next)next.disabled=value<100;
+  if(next)next.disabled=false;
+  if(value===100&&!careAdvanceAt)careAdvanceAt=time+450;
 }
 function nextCare() {
-  if(progressValue()<1)return;
+  careAdvanceAt=0;
+  if(state.care!=0)foam=[];
   if(state.care===4){state.stage=1;}else state.care++;
   state.work=carePoints.map(()=>0);stroke=null;renderControls();
   (controls.querySelector('.accessible')||controls.querySelector('button')).focus();
@@ -377,11 +395,15 @@ function applyCare(x,y,amount) {
   let changed=false;
   for(const i of indices){
     const p=pointPosition(i);
-    if(Math.hypot(x-p.x,y-p.y)>26||state.work[i]>=100)continue;
-    state.work[i]=Math.min(100,state.work[i]+amount);changed=true;
+    if(Math.hypot(x-p.x,y-p.y)>43||state.work[i]>=100)continue;
+    state.work[i]=Math.min(100,state.work[i]+amount*1.8);changed=true;
     if(time-fxTime>60){spawn(p.x,p.y,state.care===1?'water':'spark',2);fxTime=time;}
   }
-  if(changed)updateProgress();
+  if(changed){
+    if(state.care===0){foam.push({x,y,r:8+Math.random()*7});if(foam.length>180)foam.shift();}
+    if(state.care===1)foam=foam.filter(b=>Math.hypot(x-b.x,y-b.y)>46);
+    updateProgress();
+  }
 }
 function careControls() {
   title(careNames[state.care],careTips[state.care]);
@@ -390,7 +412,7 @@ function careControls() {
   const meter=el('progress','progress');meter.max=100;meter.setAttribute('aria-label','Готовность действия');
   const status=el('p','status');status.setAttribute('aria-live','polite');
   controls.append(meter,status,button('Обработать следующую точку',assistCare,'accessible'));
-  controls.append(button(state.care===4?'Выбрать причёску':'Следующий инструмент',nextCare,'primary'));
+  controls.append(button(state.care===4?'Выбрать причёску':'Дальше',nextCare,'primary'));
   updateProgress();
 }
 function hairControls() {
@@ -539,7 +561,7 @@ document.querySelector('#restart').onclick=()=>{
 async function loadArt() {
   await Promise.all(Object.entries(files).map(([key,file])=>new Promise((resolve,reject)=>{
     const image=new Image();image.onload=()=>{art[key]=image;resolve();};
-    image.onerror=()=>reject(new Error(file));image.src='art/'+file+'?v=20261122-fixed';
+    image.onerror=()=>reject(new Error(file));image.src='art/'+file+'?v=20261122-care2';
   })));
   await new Promise((resolve,reject)=>{
     const image=new Image();image.onload=()=>{art.garden=image;resolve();};
