@@ -117,7 +117,7 @@ function hairSprite(p,index,color){
  const hp=M.hairPlacement(p,index),back=newCanvas(1024,720),front=newCanvas(1024,720);back.getContext('2d').drawImage(raw,hp.x,hp.y,hp.w,hp.h);const f=front.getContext('2d');f.drawImage(back,0,0);
  // Central locks belong behind the neck and garment. Side locks stay in front.
  if(!p){f.globalCompositeOperation='destination-out';f.beginPath();f.moveTo(505,116);f.bezierCurveTo(475,116,450,125,442,150);f.bezierCurveTo(435,185,451,215,473,234);f.bezierCurveTo(471,268,446,305,418,335);f.lineTo(410,720);f.lineTo(603,720);f.lineTo(592,335);f.bezierCurveTo(564,305,539,268,537,234);f.bezierCurveTo(559,215,575,185,568,150);f.bezierCurveTo(560,125,535,116,505,116);f.closePath();f.fill();}
- const result={raw:{image:raw,x:0,y:0,w:512,h:512},back,front};hairCache.set(key,result);return result;
+ const result={raw:{image:raw,x:0,y:0,w:512,h:512},back,front};while(hairCache.size>=8)hairCache.delete(hairCache.keys().next().value);hairCache.set(key,result);return result;
 }
 function drawHairLayer(g,image,wind){
  if(!wind){g.drawImage(image,0,0);return;}
