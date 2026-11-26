@@ -1,0 +1,38 @@
+[
+  {
+    "file": "art/girl-rose.png",
+    "reference": "art/girl.png",
+    "tool": "Built-in image_gen",
+    "prompt": "Use case: identity-preserve. Edit target is the provided girl full-body game sprite. Change ONLY the clothing and shoes to a beautiful rose-pink formal ball gown with a fitted embroidered bodice, modest rounded neckline, puff sleeves, tiered lace skirt ending at the ankles and pearl shoes. Keep the exact same bald head, face, eye colors, skin tone, neck, body proportions, pose, hands and their coordinates. This is a high-quality fairy-tale 2D dress-up game production sprite. Same 1024x1536 portrait framing as reference, head and feet at exactly the same coordinates, absolutely no hair or head accessories; the bald scalp must remain unchanged so independent hairstyles fit. Arms relaxed in the identical original pose. Draw garment realistically worn and fitted on the body with coherent shoulders, sleeves, hands, waist. Whole figure from scalp to shoes. Genuine fully transparent background, no glow or shadow outside character, no backdrop, no text. Preserve polished detailed soft illustration style. Do not crop, zoom, resize or reposition figure."
+  },
+  {
+    "file": "art/girl-ivory.png",
+    "reference": "art/girl.png",
+    "tool": "Built-in image_gen",
+    "prompt": "Use case: identity-preserve. Edit target is the provided girl full-body game sprite. Change ONLY the clothing and shoes to an ivory and gold fairy-tale wedding gown with a modest boat neckline, sheer embroidered long sleeves, gold botanical lace, flowing ankle-length A-line skirt and ivory shoes. Keep the exact same bald head, face, eye colors, skin tone, neck, body proportions, pose, hands and their coordinates. This is a high-quality fairy-tale 2D dress-up game production sprite. Same 1024x1536 portrait framing as reference, head and feet at exactly the same coordinates, absolutely no hair or head accessories; the bald scalp must remain unchanged so independent hairstyles fit. Arms relaxed in the identical original pose. Draw garment realistically worn and fitted on the body with coherent shoulders, sleeves, hands, waist. Whole figure from scalp to shoes. Genuine fully transparent background, no glow or shadow outside character, no backdrop, no text. Preserve polished detailed soft illustration style. Do not crop, zoom, resize or reposition figure."
+  },
+  {
+    "file": "art/girl-sage.png",
+    "reference": "art/girl.png",
+    "tool": "Built-in image_gen",
+    "prompt": "Use case: identity-preserve. Edit target is the provided girl full-body game sprite. Change ONLY the clothing and shoes to an elegant sage-green celebration dress with short petal sleeves, modest neckline, narrow gold belt, layered leaf-embroidered ankle-length skirt and gold shoes. Keep the exact same bald head, face, eye colors, skin tone, neck, body proportions, pose, hands and their coordinates. This is a high-quality fairy-tale 2D dress-up game production sprite. Same 1024x1536 portrait framing as reference, head and feet at exactly the same coordinates, absolutely no hair or head accessories; the bald scalp must remain unchanged so independent hairstyles fit. Arms relaxed in the identical original pose. Draw garment realistically worn and fitted on the body with coherent shoulders, sleeves, hands, waist. Whole figure from scalp to shoes. Genuine fully transparent background, no glow or shadow outside character, no backdrop, no text. Preserve polished detailed soft illustration style. Do not crop, zoom, resize or reposition figure."
+  },
+  {
+    "file": "art/boy-blue.png",
+    "reference": "art/boy.png",
+    "tool": "Built-in image_gen",
+    "prompt": "Use case: identity-preserve. Edit target is the provided boy full-body game sprite. Change ONLY the clothing and shoes to a perfectly fitted royal navy-blue formal suit, white shirt, gold waistcoat, small burgundy bow tie, matching navy trousers and polished dark shoes. Keep the exact same bald head, face, eye colors, skin tone, neck, body proportions, pose, hands and their coordinates. This is a high-quality fairy-tale 2D dress-up game production sprite. Same 1024x1536 portrait framing as reference, head and feet at exactly the same coordinates, absolutely no hair or head accessories; the bald scalp must remain unchanged so independent hairstyles fit. Arms relaxed in the identical original pose. Draw garment realistically worn and fitted on the body with coherent shoulders, sleeves, hands, waist. Whole figure from scalp to shoes. Genuine fully transparent background, no glow or shadow outside character, no backdrop, no text. Preserve polished detailed soft illustration style. Do not crop, zoom, resize or reposition figure."
+  },
+  {
+    "file": "art/boy-ivory.png",
+    "reference": "art/boy.png",
+    "tool": "Built-in image_gen",
+    "prompt": "Use case: identity-preserve. Edit target is the provided boy full-body game sprite. Change ONLY the clothing and shoes to a perfectly fitted ivory ceremonial tailcoat with golden embroidery, white shirt, cream waistcoat, slim golden tie, ivory trousers and elegant brown shoes. Keep the exact same bald head, face, eye colors, skin tone, neck, body proportions, pose, hands and their coordinates. This is a high-quality fairy-tale 2D dress-up game production sprite. Same 1024x1536 portrait framing as reference, head and feet at exactly the same coordinates, absolutely no hair or head accessories; the bald scalp must remain unchanged so independent hairstyles fit. Arms relaxed in the identical original pose. Draw garment realistically worn and fitted on the body with coherent shoulders, sleeves, hands, waist. Whole figure from scalp to shoes. Genuine fully transparent background, no glow or shadow outside character, no backdrop, no text. Preserve polished detailed soft illustration style. Do not crop, zoom, resize or reposition figure."
+  },
+  {
+    "file": "art/boy-wine.png",
+    "reference": "art/boy.png",
+    "tool": "Built-in image_gen",
+    "prompt": "Use case: identity-preserve. Edit target is the provided boy full-body game sprite. Change ONLY the clothing and shoes to a perfectly fitted deep burgundy velvet formal jacket with dark lapels, white shirt, small black bow tie, charcoal waistcoat and trousers and polished black shoes. Keep the exact same bald head, face, eye colors, skin tone, neck, body proportions, pose, hands and their coordinates. This is a high-quality fairy-tale 2D dress-up game production sprite. Same 1024x1536 portrait framing as reference, head and feet at exactly the same coordinates, absolutely no hair or head accessories; the bald scalp must remain unchanged so independent hairstyles fit. Arms relaxed in the identical original pose. Draw garment realistically worn and fitted on the body with coherent shoulders, sleeves, hands, waist. Whole figure from scalp to shoes. Genuine fully transparent background, no glow or shadow outside character, no backdrop, no text. Preserve polished detailed soft illustration style. Do not crop, zoom, resize or reposition figure."
+  }
+]
